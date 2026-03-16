@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Giỏ hàng LocalStorage</title>
+</head>
+
+<body>
+
+    <h2>Danh sách sản phẩm</h2>
+    <div id="product-list"></div>
+
+    <hr>
+
+    <h2>Giỏ hàng</h2>
+    <ul id="cart-list"></ul>
+
+    <h3>Tổng tiền: <span id="total">0</span> VND</h3>
+
+    <button id="checkout">Thanh toán</button>
+
+    <script>
+        const products = [
+            { id: 1, name: "Bánh Chưng", price: 150000, img: "" },
+            { id: 2, name: "Giò Lụa", price: 180000, img: "" },
+            { id: 3, name: "Cành Đào", price: 500000, img: "" },
+            { id: 4, name: "Mứt Tết", price: 120000, img: "" },
+            { id: 5, name: "Lì Xì (Tệp)", price: 20000, img: "" },
+            { id: 6, name: "Dưa Hấu", price: 60000, img: "" }
+        ];
+        let cart = [];
+
+        let productList = document.getElementById("product-list");
+        let cartList = document.getElementById("cart-list");
+        let totalEl = document.getElementById("total");
+        function loadCart() {
+
+            let data = localStorage.getItem("cart");
+
+            if (data) {
+                cart = JSON.parse(data);
+            } else {
+                cart = [];
+            }
+            renderCart();
+        }
+        loadCart();
+        products.forEach(product => {
+
+            let div = document.createElement("div");
+            div.innerHTML =
+                product.name +
+                " - " +
+                product.price +
+                " VND " +
+                `<button onclick="addToCart(${product.id})">Mua ngay</button>`;
+            productList.appendChild(div);
+
+        });
+        function addToCart(id) {
+            let product = products.find(p => p.id === id);
+            cart.push(product);
+            localStorage.setItem("cart", JSON.stringify(cart));
+            renderCart();
+        }
+        function renderCart() {
+
+            cartList.innerHTML = "";
+
+            let total = 0;
+
+            cart.forEach((item, index) => {
+                total += item.price;
+                let li = document.createElement("li");
+                li.innerHTML =
+                    item.name +
+                    " - " +
+                    item.price +
+                    " VND " +
+                    `<button onclick="removeItem(${index})">X</button>`;
+
+                cartList.appendChild(li);
+
+            });
+
+            totalEl.innerText = total;
+        }
+        function removeItem(index) {
+            cart.splice(index, 1);
+            localStorage.setItem("cart", JSON.stringify(cart));
+            renderCart();
+        }
+        document.getElementById("checkout").onclick = function () {
+
+            if (cart.length === 0) {
+                alert("Giỏ hàng đang trống");
+            } else {
+                alert("Đã thanh toán thành công");
+                localStorage.removeItem("cart");
+                cart = [];
+                renderCart();
+
+            }
+
+        };
+
+    </script>
+
+</body>
+
+</html>
